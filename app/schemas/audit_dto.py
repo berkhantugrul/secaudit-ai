@@ -47,6 +47,7 @@ class CodeLanguage(str, Enum):
     PYTHON = "python"
     JAVASCRIPT = "javascript"
     TYPESCRIPT = "typescript"
+    CPP = "cpp"
     SQL = "sql"
     YAML = "yaml"
     JSON = "json"

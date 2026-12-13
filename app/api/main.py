@@ -164,6 +164,21 @@ DEMO_PRESETS: list[dict[str, str]] = [
             "NODE_TLS_REJECT_UNAUTHORIZED=0\n"
         ),
     },
+    {
+        "id": "cpp_buffer_overflow",
+        "label": "11. C/C++ Buffer Overflow & Format String (CWE-120 / CWE-134)",
+        "label_tr": "11. C/C++ Bellek Taşması (Buffer Overflow) ve Format String (CWE-120 / CWE-134)",
+        "filename": "auth_parser.c",
+        "code": (
+            "#include <stdio.h>\n"
+            "#include <string.h>\n\n"
+            "void parse_username(const char *input) {\n"
+            "    char buf[32];\n"
+            "    strcpy(buf, input);\n"
+            "    printf(buf);\n"
+            "}\n"
+        ),
+    },
 ]
 
 DEMO_PROJECT_PRESET: dict[str, Any] = {

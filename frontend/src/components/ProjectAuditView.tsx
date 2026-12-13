@@ -66,7 +66,7 @@ export interface ProjectAuditViewProps {
 }
 
 const SUPPORTED_FILE_ACCEPT =
-  '.py,.js,.jsx,.ts,.tsx,.sql,.yaml,.yml,.json,.env,Dockerfile';
+  '.py,.js,.jsx,.ts,.tsx,.c,.h,.cpp,.cc,.hpp,.sql,.yaml,.yml,.json,.env,Dockerfile';
 
 function getDecisionTone(action: DecisionAction): 'success' | 'warning' | 'error' {
   switch (action) {

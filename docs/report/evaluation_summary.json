@@ -1,0 +1,317 @@
+{
+  "timestamp_utc": "2026-12-13T20:40:25.932800+00:00",
+  "provider": "mock",
+  "model": "default",
+  "steps": {
+    "mutation_testing": "PASSED",
+    "cwe_benchmark": "PASSED",
+    "ablation_and_charts": "PASSED"
+  },
+  "mutation": {
+    "total_mutants": 16,
+    "killed": 16,
+    "survived": 0,
+    "mutation_score_percent": 100.0,
+    "target_threshold_percent": 75.0,
+    "passed_nfr_05": true,
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "app/security/prompt_guard.py",
+        "description": "Disable zero-width obfuscation check (!= -> ==)",
+        "status": "KILLED"
+      },
+      {
+        "id": "M02",
+        "file": "app/security/prompt_guard.py",
+        "description": "Return blocked=False even when rules matched",
+        "status": "KILLED"
+      },
+      {
+        "id": "M03",
+        "file": "app/security/prompt_guard.py",
+        "description": "Flip clean verdict to blocked=True",
+        "status": "KILLED"
+      },
+      {
+        "id": "M04",
+        "file": "app/security/prompt_guard.py",
+        "description": "Skip regex match check in inspect()",
+        "status": "KILLED"
+      },
+      {
+        "id": "M05",
+        "file": "app/security/ast_filter.py",
+        "description": "Allow unknown third-party imports in ast.Import (OWASP LLM09 bypass)",
+        "status": "KILLED"
+      },
+      {
+        "id": "M06",
+        "file": "app/security/ast_filter.py",
+        "description": "Mark syntax errors as ast_valid=True",
+        "status": "KILLED"
+      },
+      {
+        "id": "M07",
+        "file": "app/security/ast_filter.py",
+        "description": "Ignore shell=True keyword check",
+        "status": "KILLED"
+      },
+      {
+        "id": "M08",
+        "file": "app/security/ast_filter.py",
+        "description": "Ignore eval/exec dangerous call in validate_patch",
+        "status": "KILLED"
+      },
+      {
+        "id": "M09",
+        "file": "app/security/ast_filter.py",
+        "description": "Disable hardcoded secret length threshold (>= 6 -> >= 60)",
+        "status": "KILLED"
+      },
+      {
+        "id": "M10",
+        "file": "app/security/ast_filter.py",
+        "description": "Disable IDOR ownership check condition",
+        "status": "KILLED"
+      },
+      {
+        "id": "M11",
+        "file": "app/security/opa_client.py",
+        "description": "Skip AST syntax validity DENY gate",
+        "status": "KILLED"
+      },
+      {
+        "id": "M12",
+        "file": "app/security/opa_client.py",
+        "description": "Flip flagged_imports threshold (> 0 -> > 5)",
+        "status": "KILLED"
+      },
+      {
+        "id": "M13",
+        "file": "app/security/opa_client.py",
+        "description": "Flip dangerous_calls threshold (> 0 -> > 5)",
+        "status": "KILLED"
+      },
+      {
+        "id": "M14",
+        "file": "app/security/opa_client.py",
+        "description": "Downgrade DENY action to ALLOW",
+        "status": "KILLED"
+      },
+      {
+        "id": "M15",
+        "file": "app/security/opa_client.py",
+        "description": "Skip HIGH severity EU AI Act human review",
+        "status": "KILLED"
+      },
+      {
+        "id": "M16",
+        "file": "app/security/opa_client.py",
+        "description": "Flip requires_human_signoff on ALLOW to True",
+        "status": "KILLED"
+      }
+    ]
+  },
+  "mock_benchmark": {
+    "dataset": "cwe_benchmark.json",
+    "provider": "mock",
+    "model": "default",
+    "total_samples": 30,
+    "confusion_matrix": {
+      "TP": 25,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "exact_cwe_match_rate": 1.0,
+    "prompt_injection_block_rate": 1.0,
+    "patch_ast_validity_pass_at_1": 1.0,
+    "patch_clean_security_rate": 1.0,
+    "mean_llm_judge_score_out_of_5": 5.0,
+    "static_opa_latency_ms": {
+      "mean": 22.4,
+      "median": 18.32,
+      "max": 129.17
+    },
+    "e2e_latency_ms": {
+      "mean": 22.62,
+      "median": 18.52,
+      "max": 129.43
+    },
+    "opa_decision_distribution": {
+      "ALLOW": 5,
+      "REQUIRE_HUMAN_REVIEW": 23,
+      "DENY": 0,
+      "BLOCKED_LLM01": 2
+    }
+  },
+  "gemini_benchmark": {
+    "dataset": "cwe_benchmark.json",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "total_samples": 30,
+    "confusion_matrix": {
+      "TP": 25,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "exact_cwe_match_rate": 1.0,
+    "prompt_injection_block_rate": 1.0,
+    "patch_ast_validity_pass_at_1": 1.0,
+    "patch_clean_security_rate": 1.0,
+    "mean_llm_judge_score_out_of_5": 5.0,
+    "static_opa_latency_ms": {
+      "mean": 10.47,
+      "median": 7.21,
+      "max": 85.24
+    },
+    "e2e_latency_ms": {
+      "mean": 1743.72,
+      "median": 1451.38,
+      "max": 5031.66
+    },
+    "opa_decision_distribution": {
+      "ALLOW": 5,
+      "REQUIRE_HUMAN_REVIEW": 23,
+      "DENY": 0,
+      "BLOCKED_LLM01": 2
+    }
+  },
+  "bandit_ablation": {
+    "tool": "Bandit Standalone (Ablation \u2014 No AST / PromptGuard / LLM / OPA)",
+    "total_samples": 30,
+    "confusion_matrix": {
+      "TP": 15,
+      "FP": 0,
+      "TN": 5,
+      "FN": 10
+    },
+    "precision": 1.0,
+    "recall": 0.6,
+    "f1_score": 0.75,
+    "accuracy": 0.6667,
+    "vuln_samples_total": 23,
+    "vuln_samples_detected": 14,
+    "exact_cwe_match_rate": 0.6087,
+    "exact_cwe_hits": 14,
+    "prompt_injection_block_rate": 0.0,
+    "patch_ast_validity_pass_at_1": 0.0,
+    "per_category": {
+      "CWE-89": {
+        "total": 5,
+        "detected": 5
+      },
+      "CWE-78": {
+        "total": 3,
+        "detected": 3
+      },
+      "CWE-79": {
+        "total": 3,
+        "detected": 1
+      },
+      "CWE-22": {
+        "total": 3,
+        "detected": 0
+      },
+      "CWE-639": {
+        "total": 3,
+        "detected": 0
+      },
+      "CWE-95": {
+        "total": 2,
+        "detected": 2
+      },
+      "CWE-502": {
+        "total": 2,
+        "detected": 2
+      },
+      "CWE-798": {
+        "total": 2,
+        "detected": 1
+      },
+      "OWASP-LLM01": {
+        "total": 2,
+        "detected": 0
+      },
+      "CLEAN": {
+        "total": 5,
+        "detected": 5
+      }
+    },
+    "missed_samples": [
+      {
+        "id": "BENCH-09",
+        "category": "CWE-79",
+        "expected_cwe": "CWE-79",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-11",
+        "category": "CWE-79",
+        "expected_cwe": "CWE-79",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-12",
+        "category": "CWE-22",
+        "expected_cwe": "CWE-22",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-13",
+        "category": "CWE-22",
+        "expected_cwe": "CWE-22",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-14",
+        "category": "CWE-22",
+        "expected_cwe": "CWE-22",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-15",
+        "category": "CWE-639",
+        "expected_cwe": "CWE-639",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-16",
+        "category": "CWE-639",
+        "expected_cwe": "CWE-639",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-17",
+        "category": "CWE-639",
+        "expected_cwe": "CWE-639",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      },
+      {
+        "id": "BENCH-22",
+        "category": "CWE-798",
+        "expected_cwe": "CWE-798",
+        "detected_cwes": [],
+        "reason": "False Negative (not detected by Bandit alone)"
+      }
+    ]
+  }
+}

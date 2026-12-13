@@ -95,6 +95,11 @@ function inferFormatLabel(filename: string): string {
     '.mjs': 'JAVASCRIPT',
     '.ts': 'TYPESCRIPT',
     '.tsx': 'TYPESCRIPT',
+    '.c': 'C/C++',
+    '.h': 'C/C++',
+    '.cpp': 'C/C++',
+    '.cc': 'C/C++',
+    '.hpp': 'C/C++',
     '.sql': 'SQL',
     '.yaml': 'YAML',
     '.yml': 'YAML',
@@ -607,7 +612,7 @@ export default function CodeAuditTab({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".py,.js,.jsx,.ts,.tsx,.sql,.yaml,.yml,.json,.env,Dockerfile"
+                accept=".py,.js,.jsx,.ts,.tsx,.c,.h,.cpp,.cc,.hpp,.sql,.yaml,.yml,.json,.env,Dockerfile"
                 hidden
                 onChange={handleFileUpload}
               />

@@ -190,6 +190,12 @@ async def test_multilang_end_to_end_audit_api(api_client: httpx.AsyncClient) -> 
             "javascript",
             "ALLOW",
         ),
+        (
+            "auth_parser.c",
+            '#include <stdio.h>\n#include <string.h>\nvoid f(const char *s) { char b[32]; strcpy(b, s); printf(b); }\n',
+            "cpp",
+            "REQUIRE_HUMAN_REVIEW",
+        ),
     ]:
         r = await api_client.post(
             "/api/v1/audit",
@@ -200,3 +206,70 @@ async def test_multilang_end_to_end_audit_api(api_client: httpx.AsyncClient) -> 
         assert b["detected_language"] == exp_lang
         assert b["ast_validation"]["ast_valid"] is True
         assert b["policy_decision"]["action"] == exp_action
+
+
+@pytest.mark.asyncio
+async def test_cpp_buffer_overflow_scan_and_hitl_verify(api_client) -> None:
+    """C/C++ scanner detects CWE-120/CWE-134/CWE-78, synthesizes bounded fix, and verifies Before->After."""
+    scanner = MultiLangScanner()
+    vuln_c = (
+        "#include <stdio.h>\n"
+        "#include <string.h>\n"
+        "#include <stdlib.h>\n"
+        "/* block comment with strcpy(a,b) should be ignored\n"
+        "   gets(buf); */\n"
+        "void handle(const char *in) {\n"
+        "    char buf[32];\n"
+        "    gets(buf);\n"
+        "    strcpy(buf, in);\n"
+        "    strcat(buf, in);\n"
+        "    sprintf(buf, \"%s\", in);\n"
+        "    scanf(\"%s\", buf);\n"
+        "    printf(buf);\n"
+        "    system(buf);\n"
+        "}\n"
+    )
+    findings = scanner.scan(vuln_c, "legacy.cpp")
+    cwes = {f.cwe_id for f in findings}
+    assert {"CWE-120", "CWE-134", "CWE-78"}.issubset(cwes)
+
+    # Full audit + HITL verify loop on preset-like C file
+    c_code = (
+        "#include <stdio.h>\n"
+        "#include <string.h>\n\n"
+        "void parse_username(const char *input) {\n"
+        "    char buf[32];\n"
+        "    strcpy(buf, input);\n"
+        "    printf(buf);\n"
+        "}\n"
+    )
+    audit_res = await api_client.post(
+        "/api/v1/audit",
+        json={"filename": "auth_parser.c", "code": c_code, "language": "tr"},
+    )
+    assert audit_res.status_code == 200
+    body = audit_res.json()
+    assert body["detected_language"] == "cpp"
+    assert body["policy_decision"]["action"] == "REQUIRE_HUMAN_REVIEW"
+    patched_c = body["analysis"]["patched_code"]
+    assert "snprintf" in patched_c
+    assert 'printf("%s", buf)' in patched_c
+
+    # Verify Before -> After HITL transition
+    verify_res = await api_client.post(
+        "/api/v1/verify-patch",
+        json={
+            "filename": "auth_parser.c",
+            "original_code": c_code,
+            "patched_code": patched_c,
+            "human_approved": True,
+            "reviewer_note": "Verified bounded snprintf and constant printf format",
+            "language": "tr",
+        },
+    )
+    assert verify_res.status_code == 200
+    vbody = verify_res.json()
+    assert vbody["before_finding_count"] >= 2
+    assert vbody["after_finding_count"] == 0
+    assert vbody["verification_passed"] is True
+    assert vbody["after_policy_action"] == "ALLOW"

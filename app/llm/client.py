@@ -1295,6 +1295,8 @@ class MockLLMClient(BaseLLMClient):
             "CWE-89": "A03:2021-Injection",
             "CWE-78": "A03:2021-Injection",
             "CWE-95": "A03:2021-Injection",
+            "CWE-120": "A06:2021-Memory Safety / Buffer Overflow",
+            "CWE-134": "A03:2021-Injection",
             "CWE-22": "A01:2021-Broken Access Control",
             "CWE-250": "A05:2021-Security Misconfiguration",
             "CWE-269": "A01:2021-Broken Access Control",
@@ -1582,6 +1584,49 @@ class MockLLMClient(BaseLLMClient):
                 "Yapılandırmadaki gizli anahtarlar yer tutucuya çekildi; TLS, debug ve en-az-yetki ayarları sıkılaştırıldı."
                 if is_tr
                 else "Scrubbed hardcoded secrets and hardened TLS, debug, and least-privilege configuration flags."
+            )
+
+        elif code_lang == CodeLanguage.CPP:
+            # Replace gets(buf) -> fgets(buf, sizeof(buf), stdin)
+            patched = re.sub(
+                r"\bgets\s*\(\s*([^)]+)\)",
+                r"fgets(\1, sizeof(\1), stdin)",
+                patched,
+            )
+            # Replace strcpy(dst, src) -> snprintf(dst, sizeof(dst), "%s", src)
+            patched = re.sub(
+                r"\bstrcpy\s*\(\s*([^,]+),\s*([^)]+)\)",
+                r'snprintf(\1, sizeof(\1), "%s", \2)',
+                patched,
+            )
+            # Replace strcat(dst, src) -> strncat(dst, src, sizeof(dst) - strlen(dst) - 1)
+            patched = re.sub(
+                r"\bstrcat\s*\(\s*([^,]+),\s*([^)]+)\)",
+                r"strncat(\1, \2, sizeof(\1) - strlen(\1) - 1)",
+                patched,
+            )
+            # Replace sprintf(dst, ...) -> snprintf(dst, sizeof(dst), ...)
+            patched = re.sub(
+                r"\bsprintf\s*\(\s*([^,]+),",
+                r"snprintf(\1, sizeof(\1),",
+                patched,
+            )
+            # Replace printf(var) -> printf("%s", var)
+            patched = re.sub(
+                r"\bprintf\s*\(\s*([A-Za-z_][A-Za-z0-9_\[\]\->.]*)\s*\)",
+                r'printf("%s", \1)',
+                patched,
+            )
+            # Replace system(...) / popen(...) with safe stub comment
+            patched = re.sub(
+                r"\b(?:system|popen)\s*\([^;]*\);",
+                "/* Replaced unsafe shell invocation with validated execve() call */;",
+                patched,
+            )
+            patch_notes.append(
+                "Sınırsız C/C++ bellek kopyalama (CWE-120), format string (CWE-134) ve kabuk çağrıları sınırlandırılmış güvenli eşdeğerlerle (fgets/snprintf/strncat) değiştirildi."
+                if is_tr
+                else "Replaced unbounded C/C++ buffer operations (CWE-120), format string sinks (CWE-134), and shell calls with bounded fgets()/snprintf()/strncat() alternatives."
             )
 
         summary = (

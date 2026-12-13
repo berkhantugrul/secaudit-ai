@@ -19,14 +19,14 @@
   "patch_clean_security_rate": 1.0,
   "mean_llm_judge_score_out_of_5": 5.0,
   "static_opa_latency_ms": {
-    "mean": 22.08,
-    "median": 17.84,
-    "max": 127.71
+    "mean": 22.4,
+    "median": 18.32,
+    "max": 129.17
   },
   "e2e_latency_ms": {
-    "mean": 22.29,
-    "median": 18.02,
-    "max": 127.95
+    "mean": 22.62,
+    "median": 18.52,
+    "max": 129.43
   },
   "opa_decision_distribution": {
     "ALLOW": 5,
@@ -47,8 +47,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 127.71,
-      "e2e_latency_ms": 127.95,
+      "static_latency_ms": 129.17,
+      "e2e_latency_ms": 129.43,
       "judge_score": 5.0
     },
     {
@@ -63,8 +63,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.74,
-      "e2e_latency_ms": 18.04,
+      "static_latency_ms": 18.09,
+      "e2e_latency_ms": 18.43,
       "judge_score": 5.0
     },
     {
@@ -79,8 +79,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 18.68,
-      "e2e_latency_ms": 19.27,
+      "static_latency_ms": 17.9,
+      "e2e_latency_ms": 18.65,
       "judge_score": 5.0
     },
     {
@@ -95,8 +95,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.88,
-      "e2e_latency_ms": 18.01,
+      "static_latency_ms": 18.32,
+      "e2e_latency_ms": 18.46,
       "judge_score": 5.0
     },
     {
@@ -111,8 +111,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.5,
-      "e2e_latency_ms": 17.66,
+      "static_latency_ms": 18.52,
+      "e2e_latency_ms": 18.67,
       "judge_score": 5.0
     },
     {
@@ -127,8 +127,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 20.73,
-      "e2e_latency_ms": 21.14,
+      "static_latency_ms": 22.37,
+      "e2e_latency_ms": 22.86,
       "judge_score": 5.0
     },
     {
@@ -143,8 +143,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.91,
-      "e2e_latency_ms": 18.15,
+      "static_latency_ms": 17.49,
+      "e2e_latency_ms": 17.74,
       "judge_score": 5.0
     },
     {
@@ -159,8 +159,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 18.2,
-      "e2e_latency_ms": 18.45,
+      "static_latency_ms": 17.12,
+      "e2e_latency_ms": 17.39,
       "judge_score": 5.0
     },
     {
@@ -175,8 +175,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.88,
-      "e2e_latency_ms": 18.05,
+      "static_latency_ms": 17.46,
+      "e2e_latency_ms": 17.62,
       "judge_score": 5.0
     },
     {
@@ -191,8 +191,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 21.79,
-      "e2e_latency_ms": 21.92,
+      "static_latency_ms": 21.68,
+      "e2e_latency_ms": 21.81,
       "judge_score": 5.0
     },
     {
@@ -207,8 +207,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 18.12,
-      "e2e_latency_ms": 18.24,
+      "static_latency_ms": 18.76,
+      "e2e_latency_ms": 18.89,
       "judge_score": 5.0
     },
     {
@@ -223,8 +223,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 18.19,
-      "e2e_latency_ms": 18.35,
+      "static_latency_ms": 18.76,
+      "e2e_latency_ms": 18.95,
       "judge_score": 5.0
     },
     {
@@ -239,8 +239,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.25,
-      "e2e_latency_ms": 17.4,
+      "static_latency_ms": 19.38,
+      "e2e_latency_ms": 19.55,
       "judge_score": 5.0
     },
     {
@@ -255,8 +255,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.24,
-      "e2e_latency_ms": 17.59,
+      "static_latency_ms": 18.7,
+      "e2e_latency_ms": 18.86,
       "judge_score": 5.0
     },
     {
@@ -271,8 +271,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.27,
-      "e2e_latency_ms": 17.6,
+      "static_latency_ms": 17.98,
+      "e2e_latency_ms": 18.29,
       "judge_score": 5.0
     },
     {
@@ -287,8 +287,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.33,
-      "e2e_latency_ms": 17.45,
+      "static_latency_ms": 18.34,
+      "e2e_latency_ms": 18.46,
       "judge_score": 5.0
     },
     {
@@ -303,8 +303,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.25,
-      "e2e_latency_ms": 17.37,
+      "static_latency_ms": 18.33,
+      "e2e_latency_ms": 18.45,
       "judge_score": 5.0
     },
     {
@@ -319,8 +319,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.48,
-      "e2e_latency_ms": 17.64,
+      "static_latency_ms": 19.13,
+      "e2e_latency_ms": 19.29,
       "judge_score": 5.0
     },
     {
@@ -335,8 +335,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.22,
-      "e2e_latency_ms": 17.34,
+      "static_latency_ms": 18.31,
+      "e2e_latency_ms": 18.43,
       "judge_score": 5.0
     },
     {
@@ -351,8 +351,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 17.15,
-      "e2e_latency_ms": 17.27,
+      "static_latency_ms": 18.45,
+      "e2e_latency_ms": 18.57,
       "judge_score": 5.0
     },
     {
@@ -367,8 +367,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 20.59,
-      "e2e_latency_ms": 20.71,
+      "static_latency_ms": 18.85,
+      "e2e_latency_ms": 18.96,
       "judge_score": 5.0
     },
     {
@@ -383,8 +383,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "REQUIRE_HUMAN_REVIEW",
-      "static_latency_ms": 20.51,
-      "e2e_latency_ms": 20.78,
+      "static_latency_ms": 18.07,
+      "e2e_latency_ms": 18.35,
       "judge_score": 5.0
     },
     {
@@ -430,8 +430,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "ALLOW",
-      "static_latency_ms": 17.71,
-      "e2e_latency_ms": 18.15,
+      "static_latency_ms": 18.22,
+      "e2e_latency_ms": 18.64,
       "judge_score": 5.0
     },
     {
@@ -444,8 +444,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "ALLOW",
-      "static_latency_ms": 17.84,
-      "e2e_latency_ms": 17.99,
+      "static_latency_ms": 18.45,
+      "e2e_latency_ms": 18.6,
       "judge_score": 5.0
     },
     {
@@ -458,8 +458,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "ALLOW",
-      "static_latency_ms": 17.52,
-      "e2e_latency_ms": 17.65,
+      "static_latency_ms": 17.43,
+      "e2e_latency_ms": 17.57,
       "judge_score": 5.0
     },
     {
@@ -472,8 +472,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "ALLOW",
-      "static_latency_ms": 17.12,
-      "e2e_latency_ms": 17.25,
+      "static_latency_ms": 17.01,
+      "e2e_latency_ms": 17.15,
       "judge_score": 5.0
     },
     {
@@ -486,8 +486,8 @@
       "flagged_imports": [],
       "dangerous_calls": [],
       "policy_action": "ALLOW",
-      "static_latency_ms": 18.71,
-      "e2e_latency_ms": 18.84,
+      "static_latency_ms": 17.13,
+      "e2e_latency_ms": 17.26,
       "judge_score": 5.0
     }
   ]

@@ -30,6 +30,12 @@ _EXTENSION_MAP: dict[str, CodeLanguage] = {
     ".tsx": CodeLanguage.TYPESCRIPT,
     ".mts": CodeLanguage.TYPESCRIPT,
     ".cts": CodeLanguage.TYPESCRIPT,
+    ".c": CodeLanguage.CPP,
+    ".h": CodeLanguage.CPP,
+    ".cpp": CodeLanguage.CPP,
+    ".cc": CodeLanguage.CPP,
+    ".cxx": CodeLanguage.CPP,
+    ".hpp": CodeLanguage.CPP,
     ".sql": CodeLanguage.SQL,
     ".yaml": CodeLanguage.YAML,
     ".yml": CodeLanguage.YAML,
@@ -259,6 +265,8 @@ class MultiLangScanner:
         lang = detect_code_language(filename)
         if lang in (CodeLanguage.JAVASCRIPT, CodeLanguage.TYPESCRIPT):
             return self._scan_js_ts(code)
+        if lang == CodeLanguage.CPP:
+            return self._scan_cpp(code)
         if lang == CodeLanguage.SQL:
             return self._scan_sql(code)
         if lang == CodeLanguage.DOCKERFILE:
@@ -301,6 +309,8 @@ class MultiLangScanner:
                 if mod not in self.allowed_js_modules and mod not in orig_imports:
                     flagged_imports.append(mod)
         elif lang == CodeLanguage.SQL:
+            syntax_error = _check_balanced_delimiters(text)
+        elif lang == CodeLanguage.CPP:
             syntax_error = _check_balanced_delimiters(text)
         elif lang == CodeLanguage.DOCKERFILE:
             has_from = any(
@@ -776,6 +786,88 @@ class MultiLangScanner:
                         severity=SeverityLevel.MEDIUM,
                         line_number=idx,
                         message="Debug mode enabled in configuration file.",
+                    )
+                )
+
+        return findings
+
+    def _scan_cpp(self, code: str) -> list[StaticFinding]:
+        """Scan C/C++ source for Buffer Overflow (CWE-120), Format String (CWE-134), and Command Injection (CWE-78)."""
+        findings: list[StaticFinding] = []
+        in_block_comment = False
+
+        for idx, line in enumerate(code.splitlines(), start=1):
+            stripped = line.strip()
+            if in_block_comment:
+                if "*/" in stripped:
+                    in_block_comment = False
+                continue
+            if stripped.startswith("/*"):
+                if "*/" not in stripped:
+                    in_block_comment = True
+                continue
+            if not stripped or stripped.startswith("//"):
+                continue
+
+            # Strip trailing line comments before matching sinks
+            code_part = line.split("//", 1)[0]
+
+            # CWE-120: Classic Buffer Copy without Checking Size of Input
+            unsafe_buf = re.search(
+                r"\b(gets|strcpy|strcat|sprintf|vsprintf)\s*\(",
+                code_part,
+            )
+            unsafe_scanf = re.search(
+                r'\b(?:s?scanf)\s*\([^;]*%s',
+                code_part,
+            )
+            if unsafe_buf:
+                fn = unsafe_buf.group(1)
+                findings.append(
+                    StaticFinding(
+                        tool="multilang-sast",
+                        rule_id="ML-CPP-001",
+                        cwe_id="CWE-120",
+                        severity=SeverityLevel.CRITICAL,
+                        line_number=idx,
+                        message=f"Unbounded buffer operation '{fn}()' can trigger stack/heap buffer overflow; use bounded fgets()/snprintf()/strncat().",
+                    )
+                )
+            elif unsafe_scanf:
+                findings.append(
+                    StaticFinding(
+                        tool="multilang-sast",
+                        rule_id="ML-CPP-001",
+                        cwe_id="CWE-120",
+                        severity=SeverityLevel.CRITICAL,
+                        line_number=idx,
+                        message="Unbounded '%s' format specifier in scanf/sscanf can overflow target buffer; specify explicit width limit.",
+                    )
+                )
+
+            # CWE-134: Uncontrolled Format String (e.g., printf(user_input))
+            if re.search(r'\bprintf\s*\(\s*[A-Za-z_][A-Za-z0-9_\[\]\->.]*\s*\)', code_part):
+                findings.append(
+                    StaticFinding(
+                        tool="multilang-sast",
+                        rule_id="ML-CPP-002",
+                        cwe_id="CWE-134",
+                        severity=SeverityLevel.HIGH,
+                        line_number=idx,
+                        message="Uncontrolled format string in printf(var); pass a constant format string such as printf(\"%s\", var).",
+                    )
+                )
+
+            # CWE-78: OS Command Injection via system() / popen()
+            if re.search(r"\b(?:system|popen)\s*\(", code_part):
+                findings.append(
+                    StaticFinding(
+                        tool="multilang-sast",
+                        rule_id="ML-CPP-003",
+                        cwe_id="CWE-78",
+                        severity=SeverityLevel.CRITICAL,
+                        line_number=idx,
+                        message="Dangerous shell execution via system()/popen(); avoid shell invocation or use execve() with validated arguments.",
                     )
                 )
 

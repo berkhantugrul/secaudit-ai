@@ -109,6 +109,7 @@ class PromptBuilder:
             "python": "Python",
             "javascript": "JavaScript",
             "typescript": "TypeScript",
+            "cpp": "C/C++",
             "sql": "SQL",
             "yaml": "YAML",
             "json": "JSON",
