@@ -15,15 +15,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  frontend-build:
+    name: React + TypeScript + Material UI Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check & build production bundle
+        run: npm run build
+
+      - name: Upload built SPA bundle for backend SPA tests
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 1
+
   backend-test-and-security:
     name: Backend Tests, Coverage, Mutation & SAST
     runs-on: ubuntu-latest
+    needs: [frontend-build]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Download built React SPA bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend/dist
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
@@ -53,36 +91,13 @@ jobs:
       - name: Self-scan app/ with Bandit SAST (HIGH/MEDIUM)
         run: bandit -r app -ll -q
 
-  frontend-build:
-    name: React + TypeScript + Material UI Build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install frontend dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Type-check & build production bundle
-        run: npm run build
-
   docker-image-check:
     name: Hardened Multi-Stage Docker Build Check
     runs-on: ubuntu-latest
-    needs: [backend-test-and-security, frontend-build]
+    needs: [backend-test-and-security]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build SecAudit-AI container image
         run: docker build --tag secaudit-ai:ci-check .
