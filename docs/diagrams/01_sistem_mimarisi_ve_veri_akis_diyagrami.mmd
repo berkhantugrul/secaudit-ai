@@ -1,44 +1,44 @@
 flowchart TD
-    User["Geliştirici / Güvenlik Analisti"] --> UI["Streamlit Web Arayüzü (ui/streamlit_app.py)"]
+    User["Geliştirici / Güvenlik Analisti"] --> UI["React 19 + Material UI SPA (:8000, EN/TR, Koyu Tema)"]
 
-    subgraph UIPanel["Arayüz Girdileri"]
-        CodeIn["Python Kodu / .py Dosyası"]
-        LLMIn["Dinamik LLM Paneli: Sağlayıcı, Model, API Key, Base URL"]
+    subgraph UIPanel["Arayüz Modları ve Dinamik Ayarlar"]
+        CodeIn["Tek Dosya veya Çoklu Dosya / ZIP Proje (Py, JS/TS, SQL, Docker, .env, YAML/JSON)"]
+        LLMIn["Dinamik BYOK LLM Paneli (Sağlayıcı, Model, SecretStr Key) + Guardrails Test Alanı"]
     end
 
     UI --> CodeIn
     UI --> LLMIn
-    CodeIn -->|"AuditRequest.code"| API["FastAPI Gateway (POST /api/v1/audit)"]
+    CodeIn -->|"AuditRequest / ProjectAuditRequest"| API["FastAPI Gateway (:8000 /api/v1/*)"]
     LLMIn -->|"llm_config (SecretStr)"| API
 
-    API -->|"Pydantic DTO"| Service["AuditService Orkestratörü (app/services/audit_service.py)"]
+    API -->|"Pydantic v2 DTO"| Service["AuditService & ProjectAuditService"]
 
-    subgraph G1["1. Girdi Güvenliği ve Statik Ön Tarama"]
-        PG["PromptGuard (OWASP LLM01 Enjeksiyon Kontrolü)"]
-        PG -->|"Enjeksiyon Tespit"| Reject["HTTP 400 / BLOCKED (LLM Çağrısı Yapılmaz)"]
-        PG -->|"Güvenli"| BS["BanditScanner (SAST Tarama)"]
-        BS --> ASTIn["AST Input Inspector (Tehlikeli Çağrı ve Import Analizi)"]
+    subgraph G1["Katman 1-2: Girdi Koruması ve Çoklu Dil Statik Ön Tarama"]
+        PG["PromptGuard (OWASP LLM01: PI-001..PI-008)"]
+        PG -->|"Enjeksiyon Tespit"| Reject["HTTP 400 / BLOCKED (LLM Çağrısı Yok)"]
+        PG -->|"Güvenli"| SAST["Bandit + Python AST / MultiLangScanner (Zip-Slip Korumalı)"]
     end
 
     Service --> PG
 
-    subgraph AI["2. Dinamik LLM Çözümleme ve Yama Sentezi"]
-        Prompt["PromptBuilder (Few-Shot + CoT)"]
-        Factory["LLMClientFactory (Runtime Sağlayıcı Seçimi)"]
+    subgraph AI["Katman 3: Dinamik LLM Sentezi ve Yönetici Özeti"]
+        Prompt["PromptBuilder (Dil Duyarlı Few-Shot + CoT)"]
+        Factory["LLMClientFactory (Runtime BYOK)"]
         Factory --> LLM["BaseLLMClient (Gemini / OpenAI / Ollama / Compatible / Mock)"]
         Prompt --> LLM
-        LLM -->|"Yapılandırılmış JSON"| DTO["LLMAnalysisOutput DTO (Zafiyet + PoC + Yama Kodu)"]
+        LLM -->|"Yapılandırılmış JSON"| DTO["LLMAnalysisOutput DTO (Zafiyet + PoC + Yama)"]
     end
 
-    ASTIn -->|"Kod + SAST Bulguları"| Prompt
+    SAST -->|"Kod + SAST Bulguları"| Prompt
     Service -.->|"llm_config + .env"| Factory
 
-    subgraph G2["3. Deterministik Çıktı Doğrulama ve Politika"]
-        ASTOut["AST Output Filter (Sözdizimi + Allowlist + Tehlikeli Çağrı)"]
-        ASTOut --> OPA["OPAClient / Rego Motoru (policies/security.rego)"]
+    subgraph G2["Katman 4-5: Deterministik Doğrulama, OPA ve HITL"]
+        ASTOut["AST / MultiLang Patch Filter (Sözdizimi + OWASP LLM09 Allowlist + Sink)"]
+        ASTOut --> OPA["OPAClient / Rego v1 (policies/security.rego)"]
+        OPA --> HITL["AB YZ Yasası Md. 14 HITL Doğrulama (/api/v1/verify-patch) & HTML Rapor"]
     end
 
     DTO --> ASTOut
 
-    OPA -->|"ALLOW / REVIEW / DENY"| Resp["AuditResponse DTO (Rapor + PoC + Diff + Karar)"]
+    HITL -->|"ALLOW / REVIEW / DENY + Before/After + HTML"| Resp["AuditResponse / ProjectAuditResponse"]
     Resp --> UI

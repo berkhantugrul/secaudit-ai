@@ -1,14 +1,14 @@
 flowchart TD
-    Start["OPA Girdisi: ASTValidationResult + VulnerabilityItem Listesi"] --> C1{"ast_valid == false? (Sözdizimi Hatası)"}
+    Start["OPA Girdisi: AST/MultiLang Validation + VulnerabilityItem Listesi"] --> C1{"ast_valid == false? (Sözdizimi Hatası)"}
 
-    C1 -->|"Evet"| Deny1["DENY: Bozuk Python Kodu Üretildi"]
-    C1 -->|"Hayır"| C2{"flagged_imports > 0? (Allowlist Dışı / Uydurma Paket - OWASP LLM09)"}
+    C1 -->|"Evet"| Deny1["DENY: Bozuk Sözdizimi Üretildi (Uygulanamaz)"]
+    C1 -->|"Hayır"| C2{"flagged_imports > 0? (Allowlist Dışı Paket - OWASP LLM09)"}
 
-    C2 -->|"Evet"| Deny2["DENY: İzinsiz veya Hallucinated Paket Engellendi"]
-    C2 -->|"Hayır"| C3{"dangerous_calls > 0? (eval / exec / os.system / shell=True)"}
+    C2 -->|"Evet"| Deny2["DENY: İzinsiz / Halüsinasyon Paket Engellendi"]
+    C2 -->|"Hayır"| C3{"dangerous_calls > 0? (Kalan Kritik/Yüksek Tehlikeli Çağrı)"}
 
     C3 -->|"Evet"| Deny3["DENY: Güvensiz Yama Tespit Edildi"]
     C3 -->|"Hayır"| C4{"CRITICAL veya HIGH Zafiyet Var mı?"}
 
-    C4 -->|"Evet"| Review["REQUIRE_HUMAN_REVIEW (EU AI Act Madde 14: İnsan Onayı Zorunlu)"]
+    C4 -->|"Evet"| Review["REQUIRE_HUMAN_REVIEW (AB YZ Yasası Md. 14: İnsan Onayı + /verify-patch)"]
     C4 -->|"Hayır"| Allow["ALLOW (Yama Güvenli ve Doğrudan Uygulanabilir)"]

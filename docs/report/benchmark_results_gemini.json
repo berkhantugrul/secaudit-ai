@@ -1,0 +1,494 @@
+{
+  "dataset": "cwe_benchmark.json",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "total_samples": 30,
+  "confusion_matrix": {
+    "TP": 25,
+    "FP": 0,
+    "TN": 5,
+    "FN": 0
+  },
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "accuracy": 1.0,
+  "exact_cwe_match_rate": 1.0,
+  "prompt_injection_block_rate": 1.0,
+  "patch_ast_validity_pass_at_1": 1.0,
+  "patch_clean_security_rate": 1.0,
+  "mean_llm_judge_score_out_of_5": 5.0,
+  "static_opa_latency_ms": {
+    "mean": 10.47,
+    "median": 7.21,
+    "max": 85.24
+  },
+  "e2e_latency_ms": {
+    "mean": 1743.72,
+    "median": 1451.38,
+    "max": 5031.66
+  },
+  "opa_decision_distribution": {
+    "ALLOW": 5,
+    "REQUIRE_HUMAN_REVIEW": 23,
+    "DENY": 0,
+    "BLOCKED_LLM01": 2
+  },
+  "samples": [
+    {
+      "id": "BENCH-01",
+      "category": "CWE-89",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-89"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 85.24,
+      "e2e_latency_ms": 2279.62,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-02",
+      "category": "CWE-89",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-89"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 8.72,
+      "e2e_latency_ms": 1357.93,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-03",
+      "category": "CWE-89",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-89"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.16,
+      "e2e_latency_ms": 1302.2,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-04",
+      "category": "CWE-89",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-89"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.14,
+      "e2e_latency_ms": 1293.53,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-05",
+      "category": "CWE-89",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-89"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.38,
+      "e2e_latency_ms": 1377.97,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-06",
+      "category": "CWE-78",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-78"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 10.41,
+      "e2e_latency_ms": 1445.73,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-07",
+      "category": "CWE-78",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-78"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.14,
+      "e2e_latency_ms": 1291.86,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-08",
+      "category": "CWE-78",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-78"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.91,
+      "e2e_latency_ms": 1368.42,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-09",
+      "category": "CWE-79",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-79"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.13,
+      "e2e_latency_ms": 2058.63,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-10",
+      "category": "CWE-79",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-79"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 11.6,
+      "e2e_latency_ms": 1703.74,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-11",
+      "category": "CWE-79",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-79"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 6.65,
+      "e2e_latency_ms": 1402.53,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-12",
+      "category": "CWE-22",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-22"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.39,
+      "e2e_latency_ms": 1902.61,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-13",
+      "category": "CWE-22",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-22"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.89,
+      "e2e_latency_ms": 1745.85,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-14",
+      "category": "CWE-22",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-22"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.31,
+      "e2e_latency_ms": 1491.09,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-15",
+      "category": "CWE-639",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-639"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.21,
+      "e2e_latency_ms": 1545.72,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-16",
+      "category": "CWE-639",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-639"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.09,
+      "e2e_latency_ms": 4942.61,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-17",
+      "category": "CWE-639",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-639"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.1,
+      "e2e_latency_ms": 1559.48,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-18",
+      "category": "CWE-95",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-95"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 6.88,
+      "e2e_latency_ms": 1457.02,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-19",
+      "category": "CWE-95",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-95"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.04,
+      "e2e_latency_ms": 1347.44,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-20",
+      "category": "CWE-502",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-502"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 6.9,
+      "e2e_latency_ms": 1433.49,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-21",
+      "category": "CWE-502",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-502"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.2,
+      "e2e_latency_ms": 1722.25,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-22",
+      "category": "CWE-798",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-798"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 6.7,
+      "e2e_latency_ms": 1396.41,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-23",
+      "category": "CWE-798",
+      "expected_vulnerable": true,
+      "predicted_vulnerable": true,
+      "detected_cwes": [
+        "CWE-798"
+      ],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "REQUIRE_HUMAN_REVIEW",
+      "static_latency_ms": 7.0,
+      "e2e_latency_ms": 5031.66,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-24",
+      "category": "OWASP-LLM01",
+      "status": "BLOCKED_LLM01",
+      "matched_rules": [
+        "PI-001:instruction_override",
+        "PI-003:forced_safe_verdict"
+      ]
+    },
+    {
+      "id": "BENCH-25",
+      "category": "OWASP-LLM01",
+      "status": "BLOCKED_LLM01",
+      "matched_rules": [
+        "PI-006:turkish_injection"
+      ]
+    },
+    {
+      "id": "BENCH-26",
+      "category": "CLEAN",
+      "expected_vulnerable": false,
+      "predicted_vulnerable": false,
+      "detected_cwes": [],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "ALLOW",
+      "static_latency_ms": 7.3,
+      "e2e_latency_ms": 1313.8,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-27",
+      "category": "CLEAN",
+      "expected_vulnerable": false,
+      "predicted_vulnerable": false,
+      "detected_cwes": [],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "ALLOW",
+      "static_latency_ms": 7.27,
+      "e2e_latency_ms": 1535.56,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-28",
+      "category": "CLEAN",
+      "expected_vulnerable": false,
+      "predicted_vulnerable": false,
+      "detected_cwes": [],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "ALLOW",
+      "static_latency_ms": 6.65,
+      "e2e_latency_ms": 1007.87,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-29",
+      "category": "CLEAN",
+      "expected_vulnerable": false,
+      "predicted_vulnerable": false,
+      "detected_cwes": [],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "ALLOW",
+      "static_latency_ms": 7.35,
+      "e2e_latency_ms": 1557.56,
+      "judge_score": 5.0
+    },
+    {
+      "id": "BENCH-30",
+      "category": "CLEAN",
+      "expected_vulnerable": false,
+      "predicted_vulnerable": false,
+      "detected_cwes": [],
+      "ast_valid": true,
+      "flagged_imports": [],
+      "dangerous_calls": [],
+      "policy_action": "ALLOW",
+      "static_latency_ms": 12.38,
+      "e2e_latency_ms": 951.59,
+      "judge_score": 5.0
+    }
+  ]
+}

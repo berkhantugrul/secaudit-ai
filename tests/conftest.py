@@ -6,6 +6,27 @@ import asyncio
 import sys
 from typing import Any
 
+import pytest
+
+from app.config import get_settings
+
+
+@pytest.fixture(autouse=True)
+def _isolate_cloud_env_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Prevent local developer .env cloud API keys from leaking into offline pytest runs."""
+    for var in (
+        "GEMINI_API_KEY",
+        "OPENAI_API_KEY",
+        "OPENAI_COMPATIBLE_API_KEY",
+        "SECAUDIT_LLM_PROVIDER",
+        "SECAUDIT_LLM_MODEL",
+    ):
+        monkeypatch.setenv(var, "")
+    monkeypatch.setenv("SECAUDIT_LLM_PROVIDER", "mock")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
 
 if sys.platform == "win32":
 

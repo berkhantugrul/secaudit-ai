@@ -62,10 +62,19 @@ def _normalize_language(language: str) -> str:
     return (language.value if hasattr(language, "value") else str(language)).lower()
 
 
+def _loads_lenient_json(text: str) -> Any:
+    """Parse LLM JSON tolerating raw control chars in strings and trailing commas."""
+    try:
+        return json.loads(text, strict=False)
+    except json.JSONDecodeError:
+        repaired = re.sub(r",\s*([}\]])", r"\1", text)
+        return json.loads(repaired, strict=False)
+
+
 def _parse_structured_output(raw_text: str, language: str = "en") -> LLMAnalysisOutput:
     cleaned = _strip_json_fences(raw_text)
     try:
-        data = json.loads(cleaned)
+        data = _loads_lenient_json(cleaned)
         return LLMAnalysisOutput.model_validate(data)
     except Exception as exc:
         # Attempt substring extraction if model prefixed/suffixed prose
@@ -73,7 +82,7 @@ def _parse_structured_output(raw_text: str, language: str = "en") -> LLMAnalysis
         end = cleaned.rfind("}")
         if start != -1 and end > start:
             try:
-                data = json.loads(cleaned[start : end + 1])
+                data = _loads_lenient_json(cleaned[start : end + 1])
                 return LLMAnalysisOutput.model_validate(data)
             except Exception:
                 pass

@@ -1,16 +1,16 @@
 flowchart LR
-    Browser["Kullanıcı Tarayıcısı"] -->|"HTTP :8501"| ST["Streamlit UI (Kod + Dinamik LLM Formu)"]
-    ST -->|"Async HTTP :8000 (POST /api/v1/audit)"| FA["FastAPI + Uvicorn (SecAudit-AI Core)"]
+    Browser["Kullanıcı Tarayıcısı (React 19 + MUI SPA)"] -->|"HTTP :8000 (/ + /api/v1/*)"| FA["FastAPI + Uvicorn + Static SPA (Docker Non-Root)"]
 
     subgraph LocalEngine["Yerel Deterministik Motor (Ağ Bağımsız)"]
-        FA --> PG2["PromptGuard (Regex / Heuristik)"]
-        FA --> B2["Bandit + Python AST"]
-        FA --> OPA2["OPA CLI / Rego Değerlendirici (policies/security.rego)"]
+        FA --> PG2["PromptGuard + ExternalGuardrail (local_oss)"]
+        FA --> B2["Bandit + Python AST + MultiLangScanner"]
+        FA --> OPA2["OPA 1.4.2 CLI / Python Rego Fallback (security.rego)"]
+        FA --> REP["XSS-Güvenli HTML5 Rapor Motoru"]
     end
 
-    subgraph RuntimeLLM["Dinamik Seçilebilir LLM Hedefleri"]
-        FA -->|"Provider: gemini"| Gem["Google Gemini API"]
+    subgraph RuntimeLLM["Dinamik Seçilebilir LLM & Harici Guardrail Hedefleri"]
+        FA -->|"Provider: gemini"| Gem["Google Gemini API (gemini-3.5-flash-lite)"]
         FA -->|"Provider: openai / compatible"| OAI["OpenAI / Compatible API"]
-        FA -->|"Provider: ollama"| Oll["Yerel Ollama (:11434)"]
-        FA -->|"Provider: mock"| Mck["Offline Mock Client (Test ve Hızlı Demo)"]
+        FA -->|"Provider: ollama / ollama_guard"| Oll["Yerel Ollama (:11434)"]
+        FA -->|"Provider: mock"| Mck["Offline Mock Client (CI & Demo)"]
     end

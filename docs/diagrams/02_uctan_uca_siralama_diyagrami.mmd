@@ -1,43 +1,46 @@
 sequenceDiagram
     actor User as Geliştirici / Analist
-    participant UI as Streamlit UI
+    participant UI as React + MUI SPA
     participant API as FastAPI Gateway
     participant Svc as AuditService
     participant PG as PromptGuard
-    participant SAST as Bandit + AST (Girdi)
+    participant SAST as Bandit/AST + MultiLang
     participant Fac as LLMClientFactory
     participant LLM as BaseLLMClient
-    participant ASTOut as ASTFilter (Çıktı)
+    participant OutVal as AST/Syntax Filter
     participant OPA as OPAClient (Rego)
 
-    User->>UI: Kod yükle ve LLM ayarlarını gir (Sağlayıcı, Model, API Key)
-    UI->>API: POST /api/v1/audit (AuditRequest + llm_config)
+    User->>UI: Kod veya ZIP yükle, LLM ayarlarını seç (EN/TR)
+    UI->>API: POST /api/v1/audit (veya /audit/project)
     API->>Svc: run_audit(request)
 
-    Svc->>PG: inspect(request.code)
+    Svc->>PG: inspect(code, language)
     alt Prompt Injection Tespit Edildi (OWASP LLM01)
-        PG-->>Svc: GuardResult(blocked=true, reason)
+        PG-->>Svc: GuardResult(blocked=true, rules)
         Svc-->>API: PromptInjectionError
         API-->>UI: HTTP 400 Bad Request (BLOCKED)
-        UI-->>User: Engelleme uyarısı ve tespit kuralını göster
+        UI-->>User: Engelleme uyarısı ve kuralları göster
     else Girdi Güvenli
         PG-->>Svc: GuardResult(blocked=false)
-        Svc->>SAST: scan(request.code)
-        SAST-->>Svc: StaticFinding listesi ve AST özeti
+        Svc->>SAST: scan_static(code, filename)
+        SAST-->>Svc: StaticFinding listesi ve tespit edilen dil
 
-        Svc->>Fac: create(request.llm_config, env_defaults)
-        Fac-->>Svc: Somut BaseLLMClient (Gemini / OpenAI / Ollama / Mock)
+        Svc->>Fac: create(llm_config, env_defaults)
+        Fac-->>Svc: BaseLLMClient (Gemini / OpenAI / Ollama / Mock)
 
         Svc->>LLM: analyze_and_patch(system_prompt, user_prompt)
         LLM-->>Svc: LLMAnalysisOutput (Yapılandırılmış JSON)
 
-        Svc->>ASTOut: validate_patch(output.patched_code)
-        ASTOut-->>Svc: ASTValidationResult (syntax_ok, flagged_imports, dangerous_calls)
+        Svc->>OutVal: validate_patch_output(patched_code, filename)
+        OutVal-->>Svc: ASTValidationResult (syntax, allowlist, sinks)
 
-        Svc->>OPA: evaluate(analysis, ast_validation)
+        Svc->>OPA: evaluate(analysis, ast_validation, language)
         OPA-->>Svc: PolicyDecision (ALLOW / REQUIRE_HUMAN_REVIEW / DENY)
 
-        Svc-->>API: AuditResponse (API Key maskeli / hariç)
-        API-->>UI: HTTP 200 OK (AuditResponse JSON)
-        UI-->>User: Zafiyet tablosu, PoC, Görsel Diff ve OPA Kararı göster
+        Svc-->>API: AuditResponse (SecretStr hariç)
+        API-->>UI: HTTP 200 OK (AuditResponse + Diff)
+        UI-->>User: Zafiyetler, PoC, Diff, AI Özet ve HTML Rapor
+        User->>UI: İnsan Onayı ver ve Yeniden Doğrula (EU AI Act Md. 14)
+        UI->>API: POST /api/v1/verify-patch (human_approved=true)
+        API-->>UI: Before/After Doğrulama (Bulgular N->0, OPA->ALLOW)
     end

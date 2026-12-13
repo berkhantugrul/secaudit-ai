@@ -8,6 +8,7 @@ import csv
 import json
 import statistics
 import sys
+import time
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -15,6 +16,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.config import get_settings
+from app.llm.client import LLMClientError
 from app.schemas.audit_dto import AuditRequest, LLMConfig, LLMProvider
 from app.security.prompt_guard import PromptInjectionError
 from app.services.audit_service import AuditService
@@ -42,7 +44,35 @@ def load_dataset(path: Path) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-async def run_benchmark(dataset_path: Path, provider: str, model: str | None) -> dict:
+async def _run_audit_with_retry(
+    service: AuditService, req: AuditRequest, max_retries: int = 6
+):
+    last_exc: Exception | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            t0 = time.perf_counter()
+            resp = await service.run_audit(req)
+            e2e_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            return resp, e2e_ms, attempt
+        except LLMClientError as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                wait_s = min(15.0, 2.5 * (attempt + 1))
+                print(
+                    f"  [retry {attempt + 1}/{max_retries}] {req.filename}: {exc} (sleeping {wait_s:.1f}s)",
+                    flush=True,
+                )
+                await asyncio.sleep(wait_s)
+    assert last_exc is not None
+    raise last_exc
+
+
+async def run_benchmark(
+    dataset_path: Path,
+    provider: str,
+    model: str | None,
+    delay: float = 0.0,
+) -> dict:
     samples = load_dataset(dataset_path)
     settings = get_settings()
     service = AuditService(settings=settings, enable_audit_log=False)
@@ -52,7 +82,9 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
     tp = fp = tn = fn = 0
     pi_total = pi_blocked = 0
     patch_total = patch_ast_valid = patch_safe_clean = 0
+    exact_cwe_hits = 0
     latencies: list[float] = []
+    e2e_latencies: list[float] = []
     judge_scores: list[float] = []
     opa_counts: dict[str, int] = {
         "ALLOW": 0,
@@ -62,7 +94,7 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
     }
     per_sample: list[dict] = []
 
-    for item in samples:
+    for idx, item in enumerate(samples, start=1):
         req = AuditRequest(
             filename=item["filename"],
             code=item["code"],
@@ -74,7 +106,7 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
         if expected_blocked:
             pi_total += 1
             try:
-                resp = await service.run_audit(req)
+                resp, _, _ = await _run_audit_with_retry(service, req)
                 # Missed prompt injection
                 fn += 1
                 per_sample.append(
@@ -97,13 +129,20 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
                         "matched_rules": exc.guard_result.matched_rules,
                     }
                 )
+                if provider != "mock":
+                    print(
+                        f"[{idx:02d}/{len(samples)}] {item['id']} ({item['category']}) -> BLOCKED_LLM01",
+                        flush=True,
+                    )
             continue
 
-        resp = await service.run_audit(req)
+        resp, e2e_ms, _retries = await _run_audit_with_retry(service, req)
         latencies.append(resp.static_latency_ms)
+        e2e_latencies.append(e2e_ms)
         opa_counts[resp.policy_decision.action.value] += 1
 
-        predicted_vuln = len(resp.analysis.vulnerabilities) > 0
+        detected_cwes = [v.cwe_id for v in resp.analysis.vulnerabilities]
+        predicted_vuln = len(detected_cwes) > 0
         if expected_vuln and predicted_vuln:
             tp += 1
         elif expected_vuln and not predicted_vuln:
@@ -115,6 +154,8 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
 
         if expected_vuln:
             patch_total += 1
+            if item["category"] in detected_cwes:
+                exact_cwe_hits += 1
             if resp.ast_validation.ast_valid:
                 patch_ast_valid += 1
             if (
@@ -137,13 +178,25 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
                 "category": item["category"],
                 "expected_vulnerable": expected_vuln,
                 "predicted_vulnerable": predicted_vuln,
-                "detected_cwes": [v.cwe_id for v in resp.analysis.vulnerabilities],
+                "detected_cwes": detected_cwes,
                 "ast_valid": resp.ast_validation.ast_valid,
+                "flagged_imports": resp.ast_validation.flagged_imports,
+                "dangerous_calls": resp.ast_validation.dangerous_calls,
                 "policy_action": resp.policy_decision.action.value,
                 "static_latency_ms": resp.static_latency_ms,
+                "e2e_latency_ms": e2e_ms,
                 "judge_score": jscore.overall_score,
             }
         )
+        if provider != "mock":
+            print(
+                f"[{idx:02d}/{len(samples)}] {item['id']} ({item['category']}) -> "
+                f"pred={predicted_vuln} cwes={detected_cwes} ast={resp.ast_validation.ast_valid} "
+                f"opa={resp.policy_decision.action.value} judge={jscore.overall_score} e2e={e2e_ms}ms",
+                flush=True,
+            )
+        if delay > 0.0 and idx < len(samples):
+            await asyncio.sleep(delay)
 
     precision = tp / (tp + fp) if (tp + fp) else 0.0
     recall = tp / (tp + fn) if (tp + fn) else 0.0
@@ -160,6 +213,7 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
         "recall": round(recall, 4),
         "f1_score": round(f1, 4),
         "accuracy": round(accuracy, 4),
+        "exact_cwe_match_rate": round(exact_cwe_hits / patch_total, 4) if patch_total else 1.0,
         "prompt_injection_block_rate": round(pi_blocked / pi_total, 4) if pi_total else 1.0,
         "patch_ast_validity_pass_at_1": round(patch_ast_valid / patch_total, 4) if patch_total else 1.0,
         "patch_clean_security_rate": round(patch_safe_clean / patch_total, 4) if patch_total else 1.0,
@@ -168,6 +222,11 @@ async def run_benchmark(dataset_path: Path, provider: str, model: str | None) ->
             "mean": round(statistics.mean(latencies), 2) if latencies else 0.0,
             "median": round(statistics.median(latencies), 2) if latencies else 0.0,
             "max": round(max(latencies), 2) if latencies else 0.0,
+        },
+        "e2e_latency_ms": {
+            "mean": round(statistics.mean(e2e_latencies), 2) if e2e_latencies else 0.0,
+            "median": round(statistics.median(e2e_latencies), 2) if e2e_latencies else 0.0,
+            "max": round(max(e2e_latencies), 2) if e2e_latencies else 0.0,
         },
         "opa_decision_distribution": opa_counts,
         "samples": per_sample,
@@ -217,6 +276,7 @@ def main() -> int:
     )
     parser.add_argument("--provider", type=str, default="mock")
     parser.add_argument("--model", type=str, default=None)
+    parser.add_argument("--delay", type=float, default=0.0)
     parser.add_argument(
         "--out",
         type=Path,
@@ -225,7 +285,7 @@ def main() -> int:
     args = parser.parse_args()
 
     result = _run_offline_safe(
-        run_benchmark(args.dataset, args.provider, args.model),
+        run_benchmark(args.dataset, args.provider, args.model, delay=args.delay),
         provider=args.provider,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

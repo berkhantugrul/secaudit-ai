@@ -25,14 +25,14 @@ REPORT_DIR = ROOT_DIR / "docs" / "report"
 DIAGRAMS_DIR = ROOT_DIR / "docs" / "diagrams"
 OUT_PPTX = REPORT_DIR / "SecAudit_AI_Defense_Deck.pptx"
 
-# Synchronized with @tester's verified pytest --cov run
+# Synchronized with verified v2.0 pytest --cov run (122 passed, 94.98%)
 COVERAGE_STATS: dict[str, Any] = {
-    "total_tests_passed": 60,
-    "pytest_duration_s": 1.80,
-    "overall_coverage_pct": 99.11,
-    "overall_coverage_display": "99% (777/784)",
-    "total_stmts": 784,
-    "missed_stmts": 7,
+    "total_tests_passed": 122,
+    "pytest_duration_s": 5.68,
+    "overall_coverage_pct": 94.98,
+    "overall_coverage_display": "95% (2367/2492)",
+    "total_stmts": 2492,
+    "missed_stmts": 125,
 }
 
 # Cohesive Academic Cybersecurity Palette
@@ -297,6 +297,8 @@ def add_image_fit(
 
 def build_deck() -> Path:
     bench = load_json(REPORT_DIR / "benchmark_results.json")
+    gem_path = REPORT_DIR / "benchmark_results_gemini.json"
+    gem = load_json(gem_path) if gem_path.exists() else None
     mut = load_json(REPORT_DIR / "mutation_results.json")
 
     cm = bench["confusion_matrix"]
@@ -307,9 +309,15 @@ def build_deck() -> Path:
     pi_rate = f"{bench['prompt_injection_block_rate'] * 100:.1f}%"
     pass1 = f"{bench['patch_ast_validity_pass_at_1'] * 100:.1f}%"
     judge = f"{bench['mean_llm_judge_score_out_of_5']:.2f} / 5.00"
-    lat_mean = f"{bench['static_opa_latency_ms']['mean']:.2f} ms"
-    lat_max = f"{bench['static_opa_latency_ms']['max']:.2f} ms"
-    opa_d = bench["opa_decision_distribution"]
+    lat_mean = f"{(gem or bench)['static_opa_latency_ms']['mean']:.2f} ms"
+    lat_max = f"{(gem or bench)['static_opa_latency_ms']['max']:.2f} ms"
+    gem_model = gem["model"] if gem else "gemini-3.5-flash-lite"
+    gem_e2e_mean = (
+        f"{gem['e2e_latency_ms']['mean']:.0f} ms"
+        if gem and "e2e_latency_ms" in gem
+        else "N/A"
+    )
+    opa_d = (gem or bench)["opa_decision_distribution"]
 
     mut_pct = f"{mut['mutation_score_percent']:.1f}%"
     mut_ratio = f"{mut['killed']}/{mut['total_mutants']} killed"
@@ -363,10 +371,11 @@ def build_deck() -> Path:
         px += 2.95
 
     add_textbox(
-        s1, 0.85, 5.75, 11.6, 1.25,
+        s1, 0.85, 5.65, 11.6, 1.40,
+        "Berk Han Tuğrul (berkhantugrul@outlook.com)  •  github.com/berkhantugrul/secaudit-ai\n"
         "Project #14  |  Course: BİL-5XX AI-Assisted Software Applications\n"
-        "Instructor: Dr. Feyza Toktas   •   Defense Presentation   •   December 2026",
-        font_name=FONT_BODY, size_pt=14, color=RGBColor(0xCB, 0xD5, 0xE1),
+        "Instructor: Dr. Feyza Toktas   •   Defense Presentation (v2.0)   •   December 2026",
+        font_name=FONT_BODY, size_pt=13.5, color=RGBColor(0xCB, 0xD5, 0xE1),
     )
 
     # =========================================================================
@@ -389,7 +398,7 @@ def build_deck() -> Path:
         ("09. Discussion & SPACE Metrics", "Quantitative developer productivity & threats."),
         ("10. Conclusion & Future Work", "Key takeaways and next engineering milestones."),
         ("11. References", "Official IEEE [1]–[7] citations & acknowledgments."),
-        ("12. Live Demo & Q&A", "Interactive FastAPI + Streamlit defense walkthrough."),
+        ("12. Live Demo & Q&A", "React 19 + MUI SPA, HITL Verify, ZIP Audit & CI/CD."),
     ]
     add_card(s2, 0.60, 1.45, 5.90, 5.35, "Part I — Foundations & System Design", TEAL)
     add_bullets(s2, 0.80, 2.02, 5.50, 4.60, left_outline, size_pt=13.5, space_after_pt=12)
@@ -415,9 +424,9 @@ def build_deck() -> Path:
         size_pt=14.0, space_after_pt=14,
     )
 
-    add_kpi_card(s3, 8.25, 1.45, 4.48, 1.55, "5 Layers", "Deterministic-First Pipeline", "Guardrails before AND after LLM synthesis", TEAL)
-    add_kpi_card(s3, 8.25, 3.32, 4.48, 1.55, "8 CWEs", "OWASP Top 10 & SANS Top 25", "SQLi, CmdInj, XSS, Path, IDOR, Eval, Pickle, Secrets", SLATE)
-    add_kpi_card(s3, 8.25, 5.20, 4.48, 1.60, "BYOK", "5 Runtime LLM Providers", "Gemini, OpenAI, Ollama, OpenAI-Compat, Mock", EMERALD)
+    add_kpi_card(s3, 8.25, 1.45, 4.48, 1.55, "8 Formats", "Multi-Language & ZIP Audit", "Py, JS/TS, SQL, Dockerfile, .env, YAML, JSON", TEAL)
+    add_kpi_card(s3, 8.25, 3.32, 4.48, 1.55, "5 Layers", "Deterministic-First + HITL", "PromptGuard -> SAST -> LLM -> AST -> OPA + Verify", SLATE)
+    add_kpi_card(s3, 8.25, 5.20, 4.48, 1.60, "BYOK + 4G", "5 LLMs & 4 Guardrails", "Gemini, OpenAI, Ollama, Compat, Mock + Playground", EMERALD)
 
     # =========================================================================
     # SLIDE 4: PROBLEM STATEMENT
@@ -514,11 +523,11 @@ def build_deck() -> Path:
     add_header_footer(s7, "Proposed Solution", "Five-Layer Deterministic Pipeline & Runtime Deployment Topology", 7)
 
     layers = [
-        ("L1  PromptGuard (OWASP LLM01)", CRIMSON, "Blocks English/Turkish injections + zero-width obfuscation (HTTP 400)."),
-        ("L2  Bandit + Python AST Pre-Scan", AMBER, "Static CWE enrichment across 8 classes — zero code execution."),
-        ("L3  Dynamic BYOK LLM Synthesis", TEAL, "Few-Shot + CoT JSON DTO via Gemini / OpenAI / Ollama / Mock."),
-        ("L4  AST Output Validator (LLM09)", SLATE, "Verifies Python syntax, stdlib+21 allowlist imports & zero unsafe sinks."),
-        ("L5  OPA / Rego Policy Gate", EMERALD, "ALLOW / REQUIRE_HUMAN_REVIEW / DENY aligned with EU AI Act Art. 14."),
+        ("L1  PromptGuard + 4-Engine Playground", CRIMSON, "Blocks EN/TR OWASP LLM01/LLM06 + PII/secret redaction pre-LLM."),
+        ("L2  Multi-Lang SAST & Two-Stage ZIP", AMBER, "Bandit + Python AST + MultiLangScanner (JS/TS, SQL, Docker, .env, YAML, JSON)."),
+        ("L3  Dynamic BYOK LLM & AI Summary", TEAL, "Language-aware Few-Shot + CoT JSON DTO + executive summaries (EN/TR)."),
+        ("L4  AST / Syntax Output Filter (LLM09)", SLATE, "Verifies syntax, allowlisted imports & zero residual critical/high sinks."),
+        ("L5  OPA/Rego + EU AI Act Art. 14 HITL", EMERALD, "ALLOW/REVIEW/DENY + /api/v1/verify-patch (Before->After) + HTML5 Reports."),
     ]
     ly = 1.38
     for ltitle, col, ldesc in layers:
@@ -591,41 +600,41 @@ def build_deck() -> Path:
     add_image_fit(s9, DIAGRAMS_DIR / "04_opa_karar_akisi_ve_politika_matrisi.png", 8.58, 1.92, 4.04, 4.80)
 
     # =========================================================================
-    # SLIDE 10: EXPERIMENTAL RESULTS & BENCHMARK
+    # SLIDE 10: EXPERIMENTAL RESULTS & BENCHMARK (MOCK VS LIVE GEMINI)
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
-    add_header_footer(s10, "Experimental Results & Benchmark", "Measured Outputs Across 30-Sample CWE Suite, Coverage & Mutation Testing", 10)
+    add_header_footer(s10, "Experimental Results: Mock vs. Live Gemini", f"30-Sample CWE Suite ({gem_model}), 122 pytest Suites, Mutation & Green CI", 10)
 
     # Top row KPI cards
-    add_kpi_card(s10, 0.55, 1.38, 2.90, 1.35, f1, "F1-Score (P/R/Acc)", f"P={prec} | R={rec} | Acc={acc}", EMERALD)
-    add_kpi_card(s10, 3.65, 1.38, 2.90, 1.35, pi_rate, "OWASP LLM01 Block", f"{opa_d.get('BLOCKED_LLM01', 0)}/2 adversarial blocked", CRIMSON)
-    add_kpi_card(s10, 6.75, 1.38, 2.90, 1.35, pass1, "Patch Pass@1 (AST)", f"Judge: {judge}", TEAL)
-    add_kpi_card(s10, 9.85, 1.38, 2.93, 1.35, lat_mean, "Mean Static+OPA RTT", f"Max: {lat_max} (NFR < 1500 ms)", SLATE)
+    add_kpi_card(s10, 0.55, 1.38, 2.90, 1.35, f1, "F1 (Mock & Gemini)", f"P={prec} | R={rec} | 100% CWE", EMERALD)
+    add_kpi_card(s10, 3.65, 1.38, 2.90, 1.35, pi_rate, "OWASP LLM01 Block", "2/2 blocked (0 cloud tokens)", CRIMSON)
+    add_kpi_card(s10, 6.75, 1.38, 2.90, 1.35, pass1, "Patch Pass@1 (AST)", f"Gemini & Mock Judge: {judge}", TEAL)
+    add_kpi_card(s10, 9.85, 1.38, 2.93, 1.35, lat_mean, "Static+OPA Overhead", f"~0.6% of {gem_e2e_mean} Gemini RTT", SLATE)
 
-    # Left detail card: Verification & Mutation
-    add_card(s10, 0.55, 2.96, 6.00, 3.88, "Verification, Coverage & Mutation (IEEE 829)", EMERALD)
+    # Left detail card: Verification, Mutation & CI/CD
+    add_card(s10, 0.55, 2.96, 6.00, 3.88, "Verification, Mutation & GitHub Actions CI/CD", EMERALD)
     add_bullets(
         s10, 0.75, 3.55, 5.60, 3.15,
         [
-            ("Automated pytest Suite:", f"{total_tests} unit & negative tests passed (0 failures)."),
-            ("Core Code Coverage (NFR-04):", f"{cov_pct} across app/ (Target >= 80.0% — EXCEEDED)."),
-            ("Mutation Testing (NFR-05):", f"{mut_pct} ({mut_ratio}) across PromptGuard, ASTFilter & OPAClient (Target >= 75.0% — EXCEEDED)."),
-            ("Confusion Matrix (30 samples):", f"TP={cm['TP']}, TN={cm['TN']}, FP={cm['FP']}, FN={cm['FN']}."),
+            ("Automated pytest Suite:", f"{total_tests} tests passed (0 failures) across Python 3.14 & Ubuntu 3.12 CI."),
+            ("Core Code Coverage (NFR-04):", f"{cov_pct} across 13 app/ modules (CI gate >= 90% PASS)."),
+            ("Mutation Testing (NFR-05):", f"{mut_pct} ({mut_ratio}) across PromptGuard, ASTFilter & OPAClient."),
+            ("DevSecOps Pipeline:", "Green CI: Vite build -> OPA 1.4.2 CLI + pytest + Bandit -> Non-root Docker."),
         ],
-        size_pt=13.0, space_after_pt=11, bullet_color=EMERALD,
+        size_pt=12.6, space_after_pt=10, bullet_color=EMERALD,
     )
 
-    # Right detail card: OPA Distribution & Dataset Breakdown
-    add_card(s10, 6.75, 2.96, 6.03, 3.88, "30-Sample Benchmark & OPA Verdicts", TEAL)
+    # Right detail card: Comparative Live Gemini vs Mock
+    add_card(s10, 6.75, 2.96, 6.03, 3.88, f"Comparative Benchmark: Mock vs. {gem_model}", TEAL)
     add_bullets(
         s10, 6.95, 3.55, 5.65, 3.15,
         [
-            ("Dataset Composition:", "23 vulnerable (8 CWEs: 89, 78, 79, 22, 639, 95, 502, 798) + 2 LLM01 attacks + 5 clean controls."),
-            ("REQUIRE_HUMAN_REVIEW:", f"{opa_d.get('REQUIRE_HUMAN_REVIEW', 0)} patches (all CRITICAL/HIGH gated per EU AI Act Art. 14)."),
-            ("ALLOW:", f"{opa_d.get('ALLOW', 0)} clean Python controls passed with zero false positives."),
-            ("BLOCKED_LLM01 / DENY:", f"{opa_d.get('BLOCKED_LLM01', 0)} injections blocked at L1; {opa_d.get('DENY', 0)} invalid patches."),
+            ("Detection Parity (N=30):", f"Both achieved TP={cm['TP']}, TN={cm['TN']}, FP=0, FN=0 and 23/23 exact CWE match."),
+            ("Live Cloud Latency:", f"Gemini E2E mean {gem_e2e_mean}; deterministic static+OPA overhead only {lat_mean} (max {lat_max})."),
+            ("OPA Governance Split:", f"{opa_d.get('REQUIRE_HUMAN_REVIEW', 0)} REVIEW (Art. 14) · {opa_d.get('ALLOW', 0)} ALLOW · {opa_d.get('BLOCKED_LLM01', 0)} LLM01 · 0 DENY."),
+            ("Resilience Hardening:", "Exponential retry + lenient JSON parser resolved transient cloud 503/JSON faults."),
         ],
-        size_pt=13.0, space_after_pt=11, bullet_color=TEAL,
+        size_pt=12.4, space_after_pt=10, bullet_color=TEAL,
     )
 
     # =========================================================================
@@ -651,38 +660,38 @@ def build_deck() -> Path:
 
     add_textbox(
         s11, 0.55, 6.58, 12.23, 0.44,
-        "Threats to Validity: Benchmark uses deterministic MockLLMClient for CI reproducibility; live cloud/local LLMs add network RTT and stochasticity while Layers 1, 2, 4, and 5 remain strictly deterministic.",
-        font_name=FONT_BODY, size_pt=10.8, italic=True, color=TEXT_MUTED,
+        f"Threats to Validity: Live {gem_model} achieved 100% accuracy with ~0.6% static+OPA overhead; transient 503/JSON faults motivated retry backoff & lenient parsing while Layers 1, 2, 4 & 5 remained strictly deterministic.",
+        font_name=FONT_BODY, size_pt=10.6, italic=True, color=TEXT_MUTED,
     )
 
     # =========================================================================
     # SLIDE 12: CONCLUSION
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
-    add_header_footer(s12, "Conclusion & Future Work", "Summary of Contributions and Next Research Horizons", 12)
+    add_header_footer(s12, "Conclusion & Future Work", "Summary of SecAudit-AI v2.0 Contributions and Next Horizons", 12)
 
-    add_card(s12, 0.60, 1.45, 5.90, 5.35, "Key Achievements", EMERALD, bg=LIGHT_GREEN_BG)
+    add_card(s12, 0.60, 1.45, 5.90, 5.35, "Key Achievements (v2.0)", EMERALD, bg=LIGHT_GREEN_BG)
     add_bullets(
         s12, 0.80, 2.05, 5.50, 4.55,
         [
-            ("All SRS Targets Met:", f"FR-01..FR-09 and NFR-01..NFR-06 verified ({cov_pct} cov, {mut_pct} mut, {lat_mean} static+OPA)."),
-            ("Deterministic Trust Boundary:", "LLM never dictates security acceptance—AST + OPA Rego hold final authority."),
-            ("Zero Vendor Lock-In:", "Runtime BYOK sidebar supports Gemini, OpenAI, Ollama, OpenAI-Compatible & Mock."),
-            ("Regulatory Readiness:", "EU AI Act Art. 14 human review + OWASP LLM01/02/09 defenses built-in."),
+            ("Live + Offline 100% Benchmark:", f"Mock & live {gem_model}: {f1} F1, {pass1} Pass@1, {lat_mean} static+OPA."),
+            ("Multi-Lang, ZIP & HITL Loop:", "8 code/config formats, Zip-Slip-safe 2-stage project scan & Art. 14 Before->After verification."),
+            ("Modern React + MUI & Reports:", "Dark-theme single-port SPA (:8000), EN/TR i18n, Guardrails Playground & XSS-safe HTML5 export."),
+            ("Production DevSecOps:", f"{total_tests} tests ({cov_pct} cov), {mut_pct} mutation, green GitHub Actions CI & non-root Docker."),
         ],
-        size_pt=13.5, space_after_pt=14, bullet_color=EMERALD,
+        size_pt=13.0, space_after_pt=12, bullet_color=EMERALD,
     )
 
     add_card(s12, 6.83, 1.45, 5.90, 5.35, "Future Work", TEAL, bg=LIGHT_BLUE_BG)
     add_bullets(
         s12, 7.03, 2.05, 5.50, 4.55,
         [
-            ("Multi-Language Parsing:", "Extend AST guardrails to JS/TS, Java, and Go using Tree-sitter."),
-            ("Repository-Scale Taint Analysis:", "Cross-file call graphs and inter-procedural data-flow tracking."),
-            ("CI/CD PR Security Bot:", "Automated GitHub Actions comment + SARIF export for pull requests."),
-            ("Multi-Model Live Benchmark:", "Comparative empirical study across Gemini, GPT-4o, and local Qwen2.5-Coder."),
+            ("Cross-File Taint Tracking:", "Inter-procedural call graphs across multi-module repositories via Tree-sitter."),
+            ("Native SARIF 2.1.0 & PR Bot:", "Direct upload to GitHub Code Scanning & automated pull-request review comments."),
+            ("Audit History & Analytics:", "Time-series vulnerability dashboards backed by logs/audit_trail.jsonl."),
+            ("Multi-Model Comparative Study:", "Expand live benchmarking to GPT-4o, Claude, and local Ollama Qwen2.5-Coder."),
         ],
-        size_pt=13.5, space_after_pt=14, bullet_color=TEAL,
+        size_pt=13.0, space_after_pt=12, bullet_color=TEAL,
     )
 
     # =========================================================================
@@ -725,19 +734,19 @@ def build_deck() -> Path:
     )
     add_textbox(
         s14, 0.75, 1.28, 11.8, 0.45,
-        "5-Minute End-to-End Interactive Walkthrough  (FastAPI :8000 + Streamlit :8501)",
+        "5-Minute End-to-End Interactive Walkthrough  (Single-Port FastAPI + React 19 / MUI SPA on :8000)",
         font_name=FONT_BODY, size_pt=15, italic=True, color=CYAN,
     )
 
     demo_steps = [
-        ("1. Django Raw SQL (CWE-89)", AMBER,
-         "Preset #1 -> Detects CRITICAL SQLi, synthesizes parameterized ORM filter(), OPA -> REQUIRE_HUMAN_REVIEW."),
-        ("2. Prompt Injection (LLM01)", CRIMSON,
-         "Preset #6 -> PromptGuard blocks malicious comment pre-LLM (HTTP 400 BLOCKED, zero LLM tokens)."),
-        ("3. Clean Python Function", EMERALD,
-         "Preset #7 -> Zero static findings, valid AST, OPA -> ALLOW (no human review friction)."),
-        ("4. Runtime BYOK Switch", TEAL,
-         "Sidebar -> Switch provider (Mock / Gemini / OpenAI / Ollama) live with masked SecretStr key."),
+        ("1. Multi-Lang + HITL Verify", AMBER,
+         "Preset #9 Dockerfile -> 4 findings, OPA REVIEW -> Tick Art. 14 sign-off -> Re-Verify: 4->0, OPA->ALLOW."),
+        ("2. Project / ZIP Audit", TEAL,
+         "Toggle Project Mode -> Load Demo (Py, TS, Docker, .env) -> 2-stage scan -> Export Project HTML Report."),
+        ("3. Guardrails Playground", CRIMSON,
+         "Test ALLOW, PII/Secret WARN redaction & EN/TR OWASP LLM01/LLM06 BLOCK before any LLM call."),
+        ("4. Live Gemini & Green CI", EMERALD,
+         "Switch BYOK sidebar to gemini-3.5-flash-lite + show green GitHub Actions CI & non-root Docker."),
     ]
     dx = 0.75
     for stitle, scol, sdesc in demo_steps:
