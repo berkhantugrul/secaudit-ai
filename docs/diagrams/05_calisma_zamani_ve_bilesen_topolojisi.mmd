@@ -1,0 +1,16 @@
+flowchart LR
+    Browser["Kullanıcı Tarayıcısı"] -->|"HTTP :8501"| ST["Streamlit UI (Kod + Dinamik LLM Formu)"]
+    ST -->|"Async HTTP :8000 (POST /api/v1/audit)"| FA["FastAPI + Uvicorn (SecAudit-AI Core)"]
+
+    subgraph LocalEngine["Yerel Deterministik Motor (Ağ Bağımsız)"]
+        FA --> PG2["PromptGuard (Regex / Heuristik)"]
+        FA --> B2["Bandit + Python AST"]
+        FA --> OPA2["OPA CLI / Rego Değerlendirici (policies/security.rego)"]
+    end
+
+    subgraph RuntimeLLM["Dinamik Seçilebilir LLM Hedefleri"]
+        FA -->|"Provider: gemini"| Gem["Google Gemini API"]
+        FA -->|"Provider: openai / compatible"| OAI["OpenAI / Compatible API"]
+        FA -->|"Provider: ollama"| Oll["Yerel Ollama (:11434)"]
+        FA -->|"Provider: mock"| Mck["Offline Mock Client (Test ve Hızlı Demo)"]
+    end

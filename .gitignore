@@ -1,0 +1,43 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Testing & coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / React frontend dependencies & build outputs
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Secrets & local environment files (NFR-03)
+.env
+.env.local
+.env.*.local
+
+# Runtime audit logs (keep directory placeholder)
+logs/*.jsonl
+logs/*.log
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+~$*.docx
+~$*.pptx

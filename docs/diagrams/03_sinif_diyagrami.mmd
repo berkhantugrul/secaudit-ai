@@ -1,0 +1,165 @@
+classDiagram
+    direction TB
+
+    class LLMProvider {
+        <<enumeration>>
+        GEMINI
+        OPENAI
+        OLLAMA
+        OPENAI_COMPATIBLE
+        MOCK
+    }
+
+    class DecisionAction {
+        <<enumeration>>
+        ALLOW
+        REQUIRE_HUMAN_REVIEW
+        DENY
+    }
+
+    class LLMConfig {
+        +LLMProvider provider
+        +str model
+        +SecretStr api_key
+        +str base_url
+        +float temperature
+    }
+
+    class AuditRequest {
+        +str filename
+        +str code
+        +LLMConfig llm_config
+    }
+
+    class StaticFinding {
+        +str tool
+        +str rule_id
+        +str cwe_id
+        +str severity
+        +int line_number
+        +str message
+    }
+
+    class VulnerabilityItem {
+        +str cwe_id
+        +str owasp_category
+        +str severity
+        +int line_number
+        +str title
+        +str explanation
+        +str poc_scenario
+    }
+
+    class LLMAnalysisOutput {
+        +str summary
+        +List~VulnerabilityItem~ vulnerabilities
+        +str patched_code
+        +str patch_explanation
+    }
+
+    class ASTValidationResult {
+        +bool ast_valid
+        +str syntax_error
+        +List~str~ imported_modules
+        +List~str~ flagged_imports
+        +List~str~ dangerous_calls
+    }
+
+    class PolicyDecision {
+        +DecisionAction action
+        +List~str~ reasons
+        +bool requires_human_signoff
+        +str engine_mode
+    }
+
+    class AuditResponse {
+        +str request_id
+        +str provider_used
+        +str model_used
+        +List~StaticFinding~ static_findings
+        +LLMAnalysisOutput analysis
+        +ASTValidationResult ast_validation
+        +PolicyDecision policy_decision
+        +str unified_diff
+        +float static_latency_ms
+    }
+
+    class BaseLLMClient {
+        <<interface>>
+        +analyze_and_patch(system_prompt, user_prompt) LLMAnalysisOutput
+        +provider_name() str
+    }
+
+    class GeminiLLMClient {
+        +analyze_and_patch(system_prompt, user_prompt) LLMAnalysisOutput
+    }
+
+    class OpenAILLMClient {
+        +analyze_and_patch(system_prompt, user_prompt) LLMAnalysisOutput
+    }
+
+    class OllamaLLMClient {
+        +analyze_and_patch(system_prompt, user_prompt) LLMAnalysisOutput
+    }
+
+    class MockLLMClient {
+        +analyze_and_patch(system_prompt, user_prompt) LLMAnalysisOutput
+    }
+
+    class LLMClientFactory {
+        +create(config, settings) BaseLLMClient
+    }
+
+    class PromptGuard {
+        +List~str~ blocked_patterns
+        +inspect(code) GuardResult
+    }
+
+    class BanditScanner {
+        +scan(code) List~StaticFinding~
+    }
+
+    class ASTFilter {
+        +Set~str~ allowed_packages
+        +inspect_input(code) List~StaticFinding~
+        +validate_patch(patched_code) ASTValidationResult
+    }
+
+    class OPAClient {
+        +Path policy_path
+        +evaluate(analysis, ast_result) PolicyDecision
+    }
+
+    class AuditService {
+        -PromptGuard prompt_guard
+        -BanditScanner bandit_scanner
+        -ASTFilter ast_filter
+        -OPAClient opa_client
+        -LLMClientFactory llm_factory
+        +run_audit(request) AuditResponse
+    }
+
+    AuditRequest *-- LLMConfig
+    LLMConfig --> LLMProvider
+    AuditResponse *-- StaticFinding
+    AuditResponse *-- LLMAnalysisOutput
+    AuditResponse *-- ASTValidationResult
+    AuditResponse *-- PolicyDecision
+    LLMAnalysisOutput *-- VulnerabilityItem
+    PolicyDecision --> DecisionAction
+
+    BaseLLMClient <|.. GeminiLLMClient
+    BaseLLMClient <|.. OpenAILLMClient
+    BaseLLMClient <|.. OllamaLLMClient
+    BaseLLMClient <|.. MockLLMClient
+
+    LLMClientFactory ..> BaseLLMClient : creates
+    LLMClientFactory ..> LLMConfig : reads
+
+    AuditService o-- PromptGuard
+    AuditService o-- BanditScanner
+    AuditService o-- ASTFilter
+    AuditService o-- OPAClient
+    AuditService o-- LLMClientFactory
+    AuditService ..> AuditRequest : consumes
+    AuditService ..> AuditResponse : produces

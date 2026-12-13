@@ -1,0 +1,106 @@
+{
+  "total_mutants": 16,
+  "killed": 16,
+  "survived": 0,
+  "mutation_score_percent": 100.0,
+  "target_threshold_percent": 75.0,
+  "passed_nfr_05": true,
+  "mutants": [
+    {
+      "id": "M01",
+      "file": "app/security/prompt_guard.py",
+      "description": "Disable zero-width obfuscation check (!= -> ==)",
+      "status": "KILLED"
+    },
+    {
+      "id": "M02",
+      "file": "app/security/prompt_guard.py",
+      "description": "Return blocked=False even when rules matched",
+      "status": "KILLED"
+    },
+    {
+      "id": "M03",
+      "file": "app/security/prompt_guard.py",
+      "description": "Flip clean verdict to blocked=True",
+      "status": "KILLED"
+    },
+    {
+      "id": "M04",
+      "file": "app/security/prompt_guard.py",
+      "description": "Skip regex match check in inspect()",
+      "status": "KILLED"
+    },
+    {
+      "id": "M05",
+      "file": "app/security/ast_filter.py",
+      "description": "Allow unknown third-party imports in ast.Import (OWASP LLM09 bypass)",
+      "status": "KILLED"
+    },
+    {
+      "id": "M06",
+      "file": "app/security/ast_filter.py",
+      "description": "Mark syntax errors as ast_valid=True",
+      "status": "KILLED"
+    },
+    {
+      "id": "M07",
+      "file": "app/security/ast_filter.py",
+      "description": "Ignore shell=True keyword check",
+      "status": "KILLED"
+    },
+    {
+      "id": "M08",
+      "file": "app/security/ast_filter.py",
+      "description": "Ignore eval/exec dangerous call in validate_patch",
+      "status": "KILLED"
+    },
+    {
+      "id": "M09",
+      "file": "app/security/ast_filter.py",
+      "description": "Disable hardcoded secret length threshold (>= 6 -> >= 60)",
+      "status": "KILLED"
+    },
+    {
+      "id": "M10",
+      "file": "app/security/ast_filter.py",
+      "description": "Disable IDOR ownership check condition",
+      "status": "KILLED"
+    },
+    {
+      "id": "M11",
+      "file": "app/security/opa_client.py",
+      "description": "Skip AST syntax validity DENY gate",
+      "status": "KILLED"
+    },
+    {
+      "id": "M12",
+      "file": "app/security/opa_client.py",
+      "description": "Flip flagged_imports threshold (> 0 -> > 5)",
+      "status": "KILLED"
+    },
+    {
+      "id": "M13",
+      "file": "app/security/opa_client.py",
+      "description": "Flip dangerous_calls threshold (> 0 -> > 5)",
+      "status": "KILLED"
+    },
+    {
+      "id": "M14",
+      "file": "app/security/opa_client.py",
+      "description": "Downgrade DENY action to ALLOW",
+      "status": "KILLED"
+    },
+    {
+      "id": "M15",
+      "file": "app/security/opa_client.py",
+      "description": "Skip HIGH severity EU AI Act human review",
+      "status": "KILLED"
+    },
+    {
+      "id": "M16",
+      "file": "app/security/opa_client.py",
+      "description": "Flip requires_human_signoff on ALLOW to True",
+      "status": "KILLED"
+    }
+  ]
+}

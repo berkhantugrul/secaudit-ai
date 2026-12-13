@@ -1,0 +1,88 @@
+name: SecAudit-AI CI/CD
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secaudit-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-test-and-security:
+    name: Backend Tests, Coverage, Mutation & SAST
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install OPA CLI & validate Rego policy
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+
+      - name: Check Rego policy syntax
+        run: opa check policies/security.rego
+
+      - name: Run pytest with coverage gate (>= 90%)
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+
+      - name: Run 16-mutant security mutation suite (NFR-05 >= 75%)
+        run: python eval/run_mutation.py
+
+      - name: Run 30-sample CWE/OWASP benchmark (Mock)
+        run: python eval/run_benchmark.py --provider mock
+
+      - name: Self-scan app/ with Bandit SAST (HIGH/MEDIUM)
+        run: bandit -r app -ll -q
+
+  frontend-build:
+    name: React + TypeScript + Material UI Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check & build production bundle
+        run: npm run build
+
+  docker-image-check:
+    name: Hardened Multi-Stage Docker Build Check
+    runs-on: ubuntu-latest
+    needs: [backend-test-and-security, frontend-build]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build SecAudit-AI container image
+        run: docker build --tag secaudit-ai:ci-check .

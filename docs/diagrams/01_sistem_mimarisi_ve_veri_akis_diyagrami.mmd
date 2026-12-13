@@ -1,0 +1,44 @@
+flowchart TD
+    User["Geliştirici / Güvenlik Analisti"] --> UI["Streamlit Web Arayüzü (ui/streamlit_app.py)"]
+
+    subgraph UIPanel["Arayüz Girdileri"]
+        CodeIn["Python Kodu / .py Dosyası"]
+        LLMIn["Dinamik LLM Paneli: Sağlayıcı, Model, API Key, Base URL"]
+    end
+
+    UI --> CodeIn
+    UI --> LLMIn
+    CodeIn -->|"AuditRequest.code"| API["FastAPI Gateway (POST /api/v1/audit)"]
+    LLMIn -->|"llm_config (SecretStr)"| API
+
+    API -->|"Pydantic DTO"| Service["AuditService Orkestratörü (app/services/audit_service.py)"]
+
+    subgraph G1["1. Girdi Güvenliği ve Statik Ön Tarama"]
+        PG["PromptGuard (OWASP LLM01 Enjeksiyon Kontrolü)"]
+        PG -->|"Enjeksiyon Tespit"| Reject["HTTP 400 / BLOCKED (LLM Çağrısı Yapılmaz)"]
+        PG -->|"Güvenli"| BS["BanditScanner (SAST Tarama)"]
+        BS --> ASTIn["AST Input Inspector (Tehlikeli Çağrı ve Import Analizi)"]
+    end
+
+    Service --> PG
+
+    subgraph AI["2. Dinamik LLM Çözümleme ve Yama Sentezi"]
+        Prompt["PromptBuilder (Few-Shot + CoT)"]
+        Factory["LLMClientFactory (Runtime Sağlayıcı Seçimi)"]
+        Factory --> LLM["BaseLLMClient (Gemini / OpenAI / Ollama / Compatible / Mock)"]
+        Prompt --> LLM
+        LLM -->|"Yapılandırılmış JSON"| DTO["LLMAnalysisOutput DTO (Zafiyet + PoC + Yama Kodu)"]
+    end
+
+    ASTIn -->|"Kod + SAST Bulguları"| Prompt
+    Service -.->|"llm_config + .env"| Factory
+
+    subgraph G2["3. Deterministik Çıktı Doğrulama ve Politika"]
+        ASTOut["AST Output Filter (Sözdizimi + Allowlist + Tehlikeli Çağrı)"]
+        ASTOut --> OPA["OPAClient / Rego Motoru (policies/security.rego)"]
+    end
+
+    DTO --> ASTOut
+
+    OPA -->|"ALLOW / REVIEW / DENY"| Resp["AuditResponse DTO (Rapor + PoC + Diff + Karar)"]
+    Resp --> UI

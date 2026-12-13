@@ -1,0 +1,41 @@
+services:
+  secaudit-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: secaudit-ai:1.0.0
+    container_name: secaudit-ai
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SECAUDIT_LLM_PROVIDER: ${SECAUDIT_LLM_PROVIDER:-mock}
+      SECAUDIT_LLM_MODEL: ${SECAUDIT_LLM_MODEL:-mock-secaudit-v1}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes:
+      - ./logs:/app/logs
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+  # Optional local Ollama service for offline LLM + llama-guard3:
+  # Run with: docker compose --profile ollama up --build
+  ollama:
+    image: ollama/ollama:0.6.5
+    container_name: secaudit-ollama
+    profiles:
+      - ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
